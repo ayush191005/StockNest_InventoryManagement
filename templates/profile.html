@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Profile — StockNest{% endblock %}
+
+{% block content %}
+<div class="form-page-wrapper">
+  <div class="form-page-inner profile-inner">
+    <a href="{{ url_for('dashboard') }}" class="auth-back">← Back to Dashboard</a>
+
+    <div class="profile-hero">
+      <div class="profile-avatar">{{ current_user['business_name'][0].upper() }}</div>
+      <div>
+        <h1>{{ current_user['business_name'] }}</h1>
+        <p class="profile-cat">{{ current_user['category'] }}</p>
+        <p class="profile-email">{{ current_user['email'] }}</p>
+      </div>
+    </div>
+
+    <div class="profile-stats">
+      <div class="ps-card">
+        <div class="ps-icon">📦</div>
+        <div class="ps-label">Total Products</div>
+        <div class="ps-val">{{ total_products }}</div>
+      </div>
+      <div class="ps-card accent">
+        <div class="ps-icon">💰</div>
+        <div class="ps-label">Inventory Value</div>
+        <div class="ps-val">₹{{ "%.2f"|format(total_value) }}</div>
+      </div>
+      <div class="ps-card">
+        <div class="ps-icon">📅</div>
+        <div class="ps-label">Member Since</div>
+        <div class="ps-val">{{ current_user['created_at'][:7] if current_user['created_at'] else 'N/A' }}</div>
+      </div>
+    </div>
+
+    <div class="profile-actions">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-lg">Go to Dashboard</a>
+      <a href="{{ url_for('forgot_password') }}" class="btn btn-outline-sm">Change Password</a>
+      <a href="{{ url_for('logout') }}" class="btn btn-outline-sm danger">Logout</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

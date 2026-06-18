@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Edit Product — StockNest{% endblock %}
+
+{% block content %}
+<div class="form-page-wrapper">
+  <div class="form-page-inner">
+    <div class="form-page-header">
+      <a href="{{ url_for('dashboard') }}" class="auth-back">← Back to Dashboard</a>
+      <h1>Edit Product</h1>
+      <p>Update the product details below.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('edit_product', pid=product.id) }}"
+          enctype="multipart/form-data" class="product-form">
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="name">Product Name *</label>
+          <input type="text" id="name" name="name" value="{{ product.name }}" required/>
+        </div>
+        <div class="form-group">
+          <label for="price">Price (₹) *</label>
+          <input type="number" id="price" name="price" step="0.01" min="0"
+                 value="{{ product.price }}" required/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" name="description" rows="3">{{ product.description or '' }}</textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label for="quantity">Quantity *</label>
+          <input type="number" id="quantity" name="quantity" min="0"
+                 value="{{ product.quantity }}" required/>
+        </div>
+        <div class="form-group">
+          <label>Product Image</label>
+          <div class="file-upload-wrap">
+            {% if product.image %}
+              <img src="{{ url_for('static', filename='uploads/' + product.image) }}"
+                   id="preview" class="img-preview" alt="Current image"/>
+            {% else %}
+              <img id="preview" class="img-preview hidden" alt="Preview"/>
+            {% endif %}
+            <input type="file" id="image" name="image" accept="image/*"
+                   class="file-input" onchange="previewImage(event)"/>
+            <label for="image" class="file-label">
+              <span id="filePrompt">📷 Replace image (optional)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-outline-sm">Cancel</a>
+        <button type="submit" class="btn btn-lg">Save Changes →</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+function previewImage(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const preview = document.getElementById('preview');
+  preview.src = URL.createObjectURL(file);
+  preview.classList.remove('hidden');
+  document.getElementById('filePrompt').textContent = '✓ ' + file.name;
+}
+</script>
+{% endblock %}

@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}StockNest — Smart Inventory for Growing Businesses{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ── -->
+<section class="hero">
+  <div class="hero-bg-shapes">
+    <div class="shape shape-1"></div>
+    <div class="shape shape-2"></div>
+    <div class="shape shape-3"></div>
+  </div>
+  <div class="hero-content">
+    <span class="hero-badge">✦ Inventory Management Reimagined</span>
+    <h1 class="hero-title">
+      Your Stock,<br/>
+      <span class="hero-accent">Perfectly Nested.</span>
+    </h1>
+    <p class="hero-sub">
+      StockNest gives small and medium businesses a sleek, simple
+      way to manage products, track inventory, and understand value—
+      all in one place.
+    </p>
+    <div class="hero-cta">
+      <a href="{{ url_for('signup') }}" class="btn btn-lg">Get Started Free</a>
+      <a href="{{ url_for('about') }}" class="btn btn-outline-lg">Learn More ↓</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><strong>100%</strong><span>Web-based</span></div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat"><strong>Real-time</strong><span>Inventory</span></div>
+      <div class="hero-divider"></div>
+      <div class="hero-stat"><strong>Free</strong><span>Forever Plan</span></div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="mockup-card">
+      <div class="mockup-header">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="mockup-title">StockNest Dashboard</span>
+      </div>
+      <div class="mockup-body">
+        <div class="mockup-stat-row">
+          <div class="mockup-stat-box"><div class="msb-label">Products</div><div class="msb-val">124</div></div>
+          <div class="mockup-stat-box accent"><div class="msb-label">Total Value</div><div class="msb-val">₹48,200</div></div>
+          <div class="mockup-stat-box"><div class="msb-label">Low Stock</div><div class="msb-val">3</div></div>
+        </div>
+        <div class="mockup-product" style="animation-delay:.1s">
+          <div class="mp-img"></div>
+          <div class="mp-info"><div class="mp-name">Wireless Earbuds</div><div class="mp-meta">Qty: 12 · ₹1,499</div></div>
+          <div class="mp-btns"><span>−</span><span>+</span></div>
+        </div>
+        <div class="mockup-product" style="animation-delay:.2s">
+          <div class="mp-img c2"></div>
+          <div class="mp-info"><div class="mp-name">Smart Watch</div><div class="mp-meta">Qty: 5 · ₹3,999</div></div>
+          <div class="mp-btns"><span>−</span><span>+</span></div>
+        </div>
+        <div class="mockup-product" style="animation-delay:.3s">
+          <div class="mp-img c3"></div>
+          <div class="mp-info"><div class="mp-name">USB-C Hub</div><div class="mp-meta">Qty: 8 · ₹899</div></div>
+          <div class="mp-btns"><span>−</span><span>+</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ── -->
+<section class="features">
+  <div class="container">
+    <div class="section-label">Why StockNest?</div>
+    <h2 class="section-title">Everything you need, nothing you don't.</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📦</div>
+        <h3>Smart Inventory</h3>
+        <p>Add products with images, track quantities and prices with one-click adjustments.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Live Analytics</h3>
+        <p>See total inventory value, product counts, and low-stock alerts at a glance.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <h3>Instant Search</h3>
+        <p>Find any product in your catalog instantly with real-time filtering.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔐</div>
+        <h3>Secure Accounts</h3>
+        <p>Business-grade authentication keeps your data safe and private.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📱</div>
+        <h3>Fully Responsive</h3>
+        <p>Manage inventory from your phone, tablet, or desktop — anywhere, anytime.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">✅</div>
+        <h3>Sold Tracking</h3>
+        <p>Mark items as sold and keep your dashboard clean and up to date.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA Strip ── -->
+<section class="cta-strip">
+  <div class="container cta-inner">
+    <h2>Ready to take control of your inventory?</h2>
+    <a href="{{ url_for('signup') }}" class="btn btn-lg btn-white">Start for Free →</a>
+  </div>
+</section>
+
+{% endblock %}

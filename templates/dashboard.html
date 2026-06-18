@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — StockNest{% endblock %}
+
+{% block content %}
+<div class="dash-wrapper">
+
+  <!-- ── Sidebar ── -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <span class="logo-icon">⬡</span>
+      <span>Stock<strong>Nest</strong></span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard') }}" class="sn-link active">
+        <span class="sn-icon">📦</span> Inventory
+      </a>
+      <a href="{{ url_for('add_product') }}" class="sn-link">
+        <span class="sn-icon">➕</span> Add Product
+      </a>
+      <a href="{{ url_for('profile') }}" class="sn-link">
+        <span class="sn-icon">👤</span> Profile
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <a href="{{ url_for('logout') }}" class="sn-link logout-link">
+        <span class="sn-icon">🚪</span> Logout
+      </a>
+    </div>
+  </aside>
+
+  <!-- ── Main Content ── -->
+  <div class="dash-main">
+
+    <!-- Header bar -->
+    <header class="dash-header">
+      <div>
+        <h1 class="dash-greeting">Welcome, {{ current_user.business_name if current_user else 'Guest' }} 👋</h1>
+        <p class="dash-sub">{{ current_user.category if current_user else 'Inventory' }} · {{ products|length }} product{% if products|length != 1 %}s{% endif %} in stock</p>
+      </div>
+      <div class="dash-header-actions">
+        <a href="{{ url_for('add_product') }}" class="btn btn-sm">+ Add Product</a>
+        <a href="{{ url_for('profile') }}" class="dash-avatar" title="Profile">
+          {{ (current_user.business_name[0] if current_user and current_user.business_name else 'G')|upper }}
+        </a>
+      </div>
+    </header>
+
+    <!-- Analytics cards -->
+    <div class="analytics-row">
+      <div class="analytics-card">
+        <div class="ac-icon">📦</div>
+        <div class="ac-body">
+          <div class="ac-label">Total Products</div>
+          <div class="ac-value">{{ products|length }}</div>
+        </div>
+      </div>
+      <div class="analytics-card accent">
+        <div class="ac-icon">💰</div>
+        <div class="ac-body">
+          <div class="ac-label">Inventory Value</div>
+          <div class="ac-value">₹{{ "%.2f"|format(total_val) }}</div>
+        </div>
+      </div>
+      <div class="analytics-card">
+        <div class="ac-icon">🗂️</div>
+        <div class="ac-body">
+          <div class="ac-label">Total Units</div>
+          <div class="ac-value">{{ total_qty }}</div>
+        </div>
+      </div>
+      <div class="analytics-card {% if low_stock_count > 0 %}warn{% endif %}">
+        <div class="ac-icon">⚠️</div>
+        <div class="ac-body">
+          <div class="ac-label">Low Stock (&le;5)</div>
+          <div class="ac-value">{{ low_stock_count }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search bar -->
+    <div class="search-bar-row">
+      <form method="GET" action="{{ url_for('dashboard') }}" class="search-form">
+        <div class="search-input-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" name="q" value="{{ query }}"
+                 placeholder="Search products…" class="search-input"
+                 oninput="this.form.submit()"/>
+          {% if query %}
+            <a href="{{ url_for('dashboard') }}" class="search-clear">✕</a>
+          {% endif %}
+        </div>
+      </form>
+      <div class="search-meta">
+        {% if query %}
+          Showing <strong>{{ products|length }}</strong> result{% if products|length != 1 %}s{% endif %} for "<em>{{ query }}</em>"
+        {% else %}
+          <strong>{{ products|length }}</strong> product{% if products|length != 1 %}s{% endif %} total
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Products grid -->
+    {% if products %}
+      <div class="products-grid" id="productsGrid">
+        {% for p in products %}
+        <div class="product-card {% if p.quantity <= 5 %}low-stock{% endif %}" id="card-{{ p.id }}" data-id="{{ p.id }}">
+          <!-- Product image -->
+          <div class="pc-image-wrap">
+            {% if p.image %}
+              <img src="{{ url_for('static', filename='uploads/' + p.image) }}" alt="{{ p.name }}" class="pc-image"/>
+            {% else %}
+              <div class="pc-image-placeholder">📦</div>
+            {% endif %}
+            {% if p.quantity <= 5 %}
+              <span class="low-badge">Low Stock</span>
+            {% endif %}
+          </div>
+
+          <!-- Info -->
+          <div class="pc-body">
+            <h3 class="pc-name">{{ p.name }}</h3>
+            {% if p.description %}
+              <p class="pc-desc">{{ p.description[:80] }}{% if p.description|length > 80 %}…{% endif %}</p>
+            {% endif %}
+
+            <!-- Price row -->
+            <div class="pc-stat-row">
+              <span class="pc-label">Price</span>
+              <div class="pc-controls">
+                <button class="adj-btn" data-pid="{{ p.id }}" data-action="prc_dec">−</button>
+                <span class="pc-val price-val" id="price-{{ p.id }}">₹{{ "%.2f"|format(p.price) }}</span>
+                <button class="adj-btn" data-pid="{{ p.id }}" data-action="prc_inc">+</button>
+              </div>
+            </div>
+
+            <!-- Qty row -->
+            <div class="pc-stat-row">
+              <span class="pc-label">Quantity</span>
+              <div class="pc-controls">
+                <button class="adj-btn" data-pid="{{ p.id }}" data-action="qty_dec">−</button>
+                <span class="pc-val qty-val" id="qty-{{ p.id }}">{{ p.quantity }}</span>
+                <button class="adj-btn" data-pid="{{ p.id }}" data-action="qty_inc">+</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="pc-actions">
+            <a href="{{ url_for('edit_product', pid=p.id) }}" class="btn-action edit">✏️ Edit</a>
+            <form method="POST" action="{{ url_for('sold_product', pid=p.id) }}"
+                  onsubmit="return confirm('Mark {{ p.name }} as sold and remove it?')">
+              <button type="submit" class="btn-action sold">✅ Sold</button>
+            </form>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+    {% else %}
+      <div class="empty-state">
+        <div class="es-icon">📭</div>
+        <h3>{% if query %}No products match "{{ query }}"{% else %}Your inventory is empty{% endif %}</h3>
+        <p>{% if query %}Try a different search term.{% else %}Add your first product to get started.{% endif %}</p>
+        {% if not query %}
+          <a href="{{ url_for('add_product') }}" class="btn btn-lg">+ Add First Product</a>
+        {% endif %}
+      </div>
+    {% endif %}
+
+  </div><!-- /dash-main -->
+</div><!-- /dash-wrapper -->
+{% endblock %}
+
+{% block extra_js %}
+<script>
+/* ── AJAX adjust handler ── */
+async function adjust(pid, action) {
+  try {
+    const fd = new FormData();
+    fd.append('action', action);
+    const res = await fetch(`/product/${pid}/adjust`, {method:'POST', body:fd});
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(errText || 'Server error');
+    }
+    const data = await res.json();
+
+    const qtyEl = document.getElementById(`qty-${pid}`);
+    const priceEl = document.getElementById(`price-${pid}`);
+    if (qtyEl) qtyEl.textContent = data.quantity;
+    if (priceEl) priceEl.textContent = `₹${data.price.toFixed(2)}`;
+
+    const card = document.getElementById(`card-${pid}`);
+    if (!card) return;
+
+    // Update low-stock badge
+    const badge = card.querySelector('.low-badge');
+    const imageWrap = card.querySelector('.pc-image-wrap');
+    if (data.quantity <= 5) {
+      card.classList.add('low-stock');
+      if (!badge && imageWrap) {
+        const b = document.createElement('span');
+        b.className = 'low-badge'; b.textContent = 'Low Stock';
+        imageWrap.appendChild(b);
+      }
+    } else {
+      card.classList.remove('low-stock');
+      if (badge) badge.remove();
+    }
+  } catch (e) {
+    console.error('Adjust request failed:', e);
+    alert('Update failed. Please try again.');
+  }
+}
+
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('.adj-btn[data-action][data-pid]');
+  if (!button) return;
+  const pid = button.dataset.pid;
+  const action = button.dataset.action;
+  if (pid && action) adjust(pid, action);
+});
+</script>
+{% endblock %}

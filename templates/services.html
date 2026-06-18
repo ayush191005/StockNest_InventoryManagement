@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Services — StockNest{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container">
+    <span class="hero-badge">What We Offer</span>
+    <h1>Powerful tools, <span class="hero-accent">zero complexity.</span></h1>
+    <p>From day one, StockNest gives you everything a growing business needs to stay on top of its inventory.</p>
+  </div>
+</section>
+
+<section class="services-grid container">
+  <div class="service-card featured">
+    <div class="sc-icon">📦</div>
+    <h3>Inventory Management</h3>
+    <p>Add, edit, and track unlimited products. Upload product photos, set prices, monitor quantities, and get alerts when stock runs low.</p>
+    <ul class="sc-features">
+      <li>✓ Unlimited products</li>
+      <li>✓ Image uploads</li>
+      <li>✓ One-click quantity adjustment</li>
+      <li>✓ Low-stock warnings</li>
+    </ul>
+    <span class="sc-badge">Core Feature</span>
+  </div>
+
+  <div class="service-card">
+    <div class="sc-icon">📊</div>
+    <h3>Business Analytics</h3>
+    <p>Understand your inventory's total monetary value, product distribution, and stock health with a clean analytics overview.</p>
+    <ul class="sc-features">
+      <li>✓ Total inventory value</li>
+      <li>✓ Product count dashboard</li>
+      <li>✓ Low-stock counter</li>
+    </ul>
+  </div>
+
+  <div class="service-card">
+    <div class="sc-icon">🔍</div>
+    <h3>Product Search & Filter</h3>
+    <p>Instantly find any product in your catalog. Real-time search keeps large inventories manageable.</p>
+    <ul class="sc-features">
+      <li>✓ Real-time search</li>
+      <li>✓ Fuzzy name matching</li>
+      <li>✓ Instant results</li>
+    </ul>
+  </div>
+
+  <div class="service-card">
+    <div class="sc-icon">🔐</div>
+    <h3>Secure Authentication</h3>
+    <p>Business-grade login with hashed passwords, session management, and a password-reset flow built in from day one.</p>
+    <ul class="sc-features">
+      <li>✓ Encrypted passwords</li>
+      <li>✓ Session management</li>
+      <li>✓ Password reset</li>
+    </ul>
+  </div>
+
+  <div class="service-card">
+    <div class="sc-icon">✅</div>
+    <h3>Sales Tracking</h3>
+    <p>Mark products as sold when inventory clears. Keeps your dashboard accurate and clutter-free.</p>
+    <ul class="sc-features">
+      <li>✓ One-click sold action</li>
+      <li>✓ Auto-cleanup</li>
+      <li>✓ Image removal on sold</li>
+    </ul>
+  </div>
+
+  <div class="service-card">
+    <div class="sc-icon">📱</div>
+    <h3>Responsive Design</h3>
+    <p>Access your inventory from any device. Fully optimized for phones, tablets, and desktops.</p>
+    <ul class="sc-features">
+      <li>✓ Mobile-first layout</li>
+      <li>✓ Touch-friendly controls</li>
+      <li>✓ Fast load times</li>
+    </ul>
+  </div>
+</section>
+
+<section class="cta-strip">
+  <div class="container cta-inner">
+    <h2>Try every feature — completely free.</h2>
+    <a href="{{ url_for('signup') }}" class="btn btn-lg btn-white">Create Your Account →</a>
+  </div>
+</section>
+{% endblock %}

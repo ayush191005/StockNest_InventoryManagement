@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Sign Up — StockNest{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+  <div class="auth-visual">
+    <div class="auth-visual-inner">
+      <span class="logo-icon large">⬡</span>
+      <h2>Join thousands of smart sellers.</h2>
+      <p>Create your free account and get your inventory under control in minutes.</p>
+      <div class="auth-bullets">
+        <div class="ab">✓ No credit card required</div>
+        <div class="ab">✓ Setup in under 2 minutes</div>
+        <div class="ab">✓ Unlimited products</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="auth-form-panel">
+    <div class="auth-form-inner">
+      <a href="{{ url_for('index') }}" class="auth-back">← Back to Home</a>
+      <h1 class="auth-title">Create Account</h1>
+      <p class="auth-sub">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+
+      <form method="POST" action="{{ url_for('signup') }}" novalidate>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="business_name">Business Name</label>
+            <input type="text" id="business_name" name="business_name" placeholder="My Awesome Store"
+                   value="{{ form.get('business_name', '') }}" required/>
+          </div>
+          <div class="form-group">
+            <label for="category">Business Category</label>
+            <select id="category" name="category" required>
+              <option value="" disabled {% if not form.get('category') %}selected{% endif %}>Select category…</option>
+              {% for cat in ['Electronics', 'Clothing & Fashion', 'Food & Beverage', 'Health & Beauty',
+                              'Books & Stationery', 'Home & Furniture', 'Sports & Fitness',
+                              'Toys & Games', 'Automotive', 'Agriculture', 'Other'] %}
+                <option value="{{ cat }}" {% if form.get('category') == cat %}selected{% endif %}>{{ cat }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" name="email" placeholder="you@business.com"
+                 value="{{ form.get('email', '') }}" required/>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-pw-wrap">
+              <input type="password" id="password" name="password" placeholder="Min 6 characters" required/>
+              <button type="button" class="pw-toggle" onclick="togglePw('password', this)">👁</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="confirm">Confirm Password</label>
+            <div class="input-pw-wrap">
+              <input type="password" id="confirm" name="confirm" placeholder="Repeat password" required/>
+              <button type="button" class="pw-toggle" onclick="togglePw('confirm', this)">👁</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-full btn-lg">Create Account →</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script>
+function togglePw(id, btn) {
+  const inp = document.getElementById(id);
+  if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+  else { inp.type = 'password'; btn.textContent = '👁'; }
+}
+</script>
+{% endblock %}
