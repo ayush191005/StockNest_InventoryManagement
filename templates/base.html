@@ -31,7 +31,10 @@
             {{ (current_user.business_name[0] if current_user and current_user.business_name else 'U')|upper }}
           </a>
         </li>
-        <li><a href="{{ url_for('logout') }}" class="btn btn-outline-sm">Logout</a></li>
+        <li><form class="logout-form" method="POST" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <button type="submit" class="btn btn-outline-sm">Logout</button>
+      </form></li>
       {% else %}
         <!-- Hamburger reveals these on mobile -->
         <li class="ham-only"><a href="{{ url_for('login') }}" class="btn btn-ghost-sm">Login</a></li>

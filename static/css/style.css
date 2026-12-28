@@ -747,3 +747,8 @@ input::placeholder, textarea::placeholder { color: var(--gray-400); }
   .hero-cta { flex-direction: column; }
   .products-grid { grid-template-columns: 1fr; }
 }
+
+/* Logout is a CSRF-protected form rather than a state-changing link. */
+.logout-form { margin: 0; }
+.logout-form button { cursor: pointer; font: inherit; }
+.sidebar-footer .logout-form button { width: 100%; text-align: left; background: transparent; border: 0; }

@@ -5,3 +5,11 @@ venv/
 instance/
 *.db
 static/uploads/
+.venv/
+.env.*
+!.env.example
+*.sqlite
+*.sqlite3
+*.db-*
+.coverage
+.pytest_cache/
