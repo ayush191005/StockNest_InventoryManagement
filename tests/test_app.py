@@ -5,6 +5,7 @@ import sqlite3
 import tempfile
 import time
 import unittest
+from contextlib import closing, contextmanager
 from unittest.mock import patch
 from pathlib import Path
 
@@ -22,6 +23,14 @@ PASSWORD = "test-password-one"
 NEW_PASSWORD = "test-password-two"
 
 
+@contextmanager
+def db_connection(path):
+    # sqlite3.Connection's own context manager commits/rolls back but does not
+    # close the handle. Close explicitly so Windows can remove test databases.
+    with closing(sqlite3.connect(path)) as db, db:
+        yield db
+
+
 class StockNestTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -35,7 +44,7 @@ class StockNestTests(unittest.TestCase):
         self.client = stocknest.app.test_client()
 
     def db(self):
-        return sqlite3.connect(stocknest.app.config["DATABASE"])
+        return db_connection(stocknest.app.config["DATABASE"])
 
     def csrf(self, client, path):
         response = client.get(path)
@@ -278,7 +287,7 @@ class StockNestTests(unittest.TestCase):
 
     def test_legacy_schema_migration_invalidates_old_reset(self):
         old_db = Path(self.tmp.name) / "legacy.db"
-        with sqlite3.connect(old_db) as db:
+        with db_connection(old_db) as db:
             db.execute("""CREATE TABLE users (id INTEGER PRIMARY KEY, business_name TEXT NOT NULL,
                 category TEXT NOT NULL, email TEXT NOT NULL UNIQUE, password_hash TEXT NOT NULL,
                 reset_token TEXT, created_at TEXT)""")
@@ -286,7 +295,7 @@ class StockNestTests(unittest.TestCase):
         stocknest.app.config["DATABASE"] = str(old_db)
         stocknest.init_db()
         stocknest.init_db()  # idempotent
-        with sqlite3.connect(old_db) as db:
+        with db_connection(old_db) as db:
             row = db.execute("SELECT business_name,reset_token,reset_expires_at,auth_version FROM users").fetchone()
         self.assertEqual(row, ("Old", None, None, 0))
 
