@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a reproducible StockNest bug (not a security vulnerability)
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: Please use the private security reporting process in SECURITY.md for vulnerabilities. Do not include personal information, credentials or database contents.
+  - type: textarea
+    id: issue
+    attributes:
+      label: What happened?
+      description: Include expected and actual behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: Use only synthetic/test data.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: StockNest commit or release, Python version and OS
+    validations:
+      required: true

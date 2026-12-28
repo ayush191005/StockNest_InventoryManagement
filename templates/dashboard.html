@@ -22,9 +22,12 @@
       </a>
     </nav>
     <div class="sidebar-footer">
-      <a href="{{ url_for('logout') }}" class="sn-link logout-link">
+      <form class="logout-form" method="POST" action="{{ url_for('logout') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <button type="submit" class="sn-link logout-link">
         <span class="sn-icon">🚪</span> Logout
-      </a>
+      </button>
+      </form>
     </div>
   </aside>
 
@@ -38,6 +41,7 @@
         <p class="dash-sub">{{ current_user.category if current_user else 'Inventory' }} · {{ products|length }} product{% if products|length != 1 %}s{% endif %} in stock</p>
       </div>
       <div class="dash-header-actions">
+        <a href="{{ url_for('export_inventory') }}" class="btn btn-outline-sm">Export CSV</a>
         <a href="{{ url_for('add_product') }}" class="btn btn-sm">+ Add Product</a>
         <a href="{{ url_for('profile') }}" class="dash-avatar" title="Profile">
           {{ (current_user.business_name[0] if current_user and current_user.business_name else 'G')|upper }}
@@ -107,7 +111,7 @@
           <!-- Product image -->
           <div class="pc-image-wrap">
             {% if p.image %}
-              <img src="{{ url_for('static', filename='uploads/' + p.image) }}" alt="{{ p.name }}" class="pc-image"/>
+              <img src="{{ url_for('product_image', pid=p.id) }}" alt="{{ p.name }}" class="pc-image"/>
             {% else %}
               <div class="pc-image-placeholder">📦</div>
             {% endif %}
@@ -148,7 +152,8 @@
           <div class="pc-actions">
             <a href="{{ url_for('edit_product', pid=p.id) }}" class="btn-action edit">✏️ Edit</a>
             <form method="POST" action="{{ url_for('sold_product', pid=p.id) }}"
-                  onsubmit="return confirm('Mark {{ p.name }} as sold and remove it?')">
+                  onsubmit="return confirm('Mark this product as sold and remove it?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
               <button type="submit" class="btn-action sold">✅ Sold</button>
             </form>
           </div>
@@ -178,6 +183,7 @@ async function adjust(pid, action) {
   try {
     const fd = new FormData();
     fd.append('action', action);
+    fd.append('csrf_token', {{ csrf_token() | tojson }});
     const res = await fetch(`/product/${pid}/adjust`, {method:'POST', body:fd});
     if (!res.ok) {
       const errText = await res.text();

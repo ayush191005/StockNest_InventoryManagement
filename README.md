@@ -1,225 +1,143 @@
-# ⬡ StockNest — Smart Inventory Management
+# StockNest
 
-A modern, full-stack inventory management web application built with **Flask** (Python), **SQLite** (stdlib), and vanilla **HTML/CSS/JS**.
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![CI](https://github.com/ayush191005/StockNest_InventoryManagement/actions/workflows/ci.yml/badge.svg)](https://github.com/ayush191005/StockNest_InventoryManagement/actions/workflows/ci.yml)
 
----
+**A lightweight, self-hosted inventory manager for small shops, independent sellers and learning projects.**
 
-## 📁 Project Structure
+StockNest brings product records, prices, stock levels, images and low-stock indicators into one dashboard. It runs on Flask and SQLite, with no subscription or external database required. The codebase is intentionally approachable for Python and web developers.
 
-```
-stocknest/
-├── app.py                   # Main Flask application (all routes + DB logic)
-├── stocknest.db             # SQLite database (auto-created on first run)
-├── requirements.txt         # Python dependencies
-├── README.md
-│
-├── templates/               # Jinja2 HTML templates
-│   ├── base.html            # Base layout (navbar, flash, footer)
-│   ├── index.html           # Landing page (hero, features, CTA)
-│   ├── about.html           # About Us page
-│   ├── services.html        # Services page
-│   ├── login.html           # Login form
-│   ├── signup.html          # Registration form
-│   ├── forgot_password.html # Forgot password (simulated)
-│   ├── reset_password.html  # Password reset form
-│   ├── dashboard.html       # Main inventory dashboard
-│   ├── add_product.html     # Add product form
-│   ├── edit_product.html    # Edit product form
-│   └── profile.html         # Business profile page
-│
-└── static/
-    ├── css/
-    │   └── style.css        # Complete stylesheet (responsive, modern UI)
-    ├── js/
-    │   └── main.js          # Hamburger, flash dismiss, search debounce
-    └── uploads/             # Product image uploads (auto-created)
-```
+## Features
 
----
+- Separate business accounts with password hashing and account-scoped inventory.
+- Product creation, editing, search, quantity and price adjustments, and a sold/removal action.
+- Dashboard totals, inventory value in INR, units and low-stock indicators (five units or fewer).
+- Validated product image uploads; images are available only to their owner.
+- Download the complete owned inventory as CSV for spreadsheets or reporting.
+- Session-based login, CSRF-protected mutations, password changes and optional email recovery.
+- Responsive HTML/CSS/JavaScript interface; no JavaScript build system.
 
-## ✨ Features
+StockNest is intended for small, single-instance deployments. It is not an accounting, tax, ERP, or distributed warehouse platform. The sold action currently removes a product rather than recording a sales transaction.
 
-### Public Pages
-- **Home** — Hero section, feature grid, CTA strip
-- **About Us** — Mission, vision, values
-- **Services** — Feature breakdown with cards
+## Quick start
 
-### Authentication
-- Signup with: Business Name, Business Category, Email, Password
-- Login with email + password (Werkzeug hashed passwords)
-- Session-based authentication (Flask sessions)
-- Forgot Password / Reset Password (simulated — token shown on screen)
-
-### Dashboard
-- Greeting with business name
-- **Analytics bar**: Total Products · Inventory Value · Total Units · Low Stock count
-- **Real-time search** with debounce (filters by product name)
-- Product cards with image, description, price, quantity
-
-### Product Management
-- Add products: name, description, image upload, price, quantity
-- **+/− buttons** for quantity (AJAX — no page reload)
-- **+/− buttons** for price (AJAX — no page reload)
-- **Edit** product (full form with image replace)
-- **Sold** button — removes product + cleans up image file
-
-### UX Enhancements
-- Flash messages (success / error / info) with auto-dismiss after 5s
-- Low-stock badge (≤5 units) on product cards
-- Responsive layout (mobile hamburger menu, sidebar collapses)
-- Scroll-reveal animations on cards
-- Image preview before upload
-
----
-
-## 🚀 Setup & Run
-
-### Prerequisites
-- Python 3.8 or higher
-- pip
-
-### 1. Clone / download the project
+**Requirements:** Python 3.12 or 3.13, SQLite 3.35+ (included with supported Python builds), and Git.
 
 ```bash
-cd stocknest
+git clone https://github.com/ayush191005/StockNest_InventoryManagement.git
+cd StockNest_InventoryManagement
+python -m venv .venv
 ```
 
-### 2. Create a virtual environment (recommended)
+Activate the virtual environment.
+
+- macOS / Linux: `source .venv/bin/activate`
+- Windows PowerShell: `.venv\Scripts\Activate.ps1`
+
+Install dependencies:
 
 ```bash
-python3 -m venv venv
-
-# macOS / Linux
-source venv/bin/activate
-
-# Windows
-venv\Scripts\activate
+python -m pip install -r requirements.txt
 ```
 
-### 3. Install dependencies
+Generate a unique session secret and start the development server. On macOS / Linux:
 
 ```bash
-pip install -r requirements.txt
-```
-
-> **Note:** Only `Flask` is required. `Werkzeug` ships with Flask. The database uses Python's built-in `sqlite3` — no SQLAlchemy needed.
-
-### 4. Run the app
-
-```bash
+export SECRET_KEY="$(python -c 'import secrets; print(secrets.token_urlsafe(48))')"
 python app.py
 ```
 
-Or using the Flask CLI:
+On Windows PowerShell:
 
-```bash
-flask --app app run --debug
-```
-
-### 5. Open in browser
-
-```
-http://localhost:5000
-```
-
----
-
-## 🔧 Environment Variables
-
-| Variable     | Default                        | Purpose                  |
-|--------------|--------------------------------|--------------------------|
-| `SECRET_KEY` | `stocknest-dev-secret-2024`    | Flask session signing key |
-| `PORT`       | `5000`                         | Server port              |
-
-Set a strong secret key in production:
-```bash
-export SECRET_KEY="your-very-secret-random-string"
+```powershell
+$env:SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(48))"
 python app.py
 ```
 
----
+Open **http://127.0.0.1:5000**, create an account and add your first product. There is no preconfigured login or sample password. For a persistent installation, save the generated secret in your private environment configuration and reuse it on restart. A new key invalidates existing login sessions.
 
-## 📦 Dependencies (requirements.txt)
+## Configuration
 
-```
-Flask>=2.3
-Werkzeug>=2.3
-```
+Set environment variables in your shell or deployment platform (the application does not automatically load a dotenv file when run with `python app.py`). See [`.env.example`](.env.example).
 
-Everything else (`sqlite3`, `uuid`, `os`, `functools`) is part of Python's standard library.
+| Setting | Default / required | Purpose |
+| --- | --- | --- |
+| `SECRET_KEY` | Required (random, at least 32 characters) | Session signing; never commit it |
+| `STOCKNEST_DB_PATH` | `stocknest.db` | Persistent SQLite database |
+| `STOCKNEST_UPLOAD_DIR` | `instance/uploads` | Private product-image directory |
+| `STOCKNEST_HTTPS` | `0` | Set to `1` behind HTTPS for secure cookies |
+| `STOCKNEST_HOST` | `127.0.0.1` | Local development server address |
+| `PORT` | `5000` | Local development server port |
 
----
+### Password recovery
 
-## 🗄️ Database Schema
+A signed-in user can change their password from Profile. Email recovery is **disabled by default**; the application never displays reset tokens to the requester.
 
-**users**
-| Column        | Type    | Notes              |
-|---------------|---------|--------------------|
-| id            | INTEGER | Primary key        |
-| business_name | TEXT    | Required           |
-| category      | TEXT    | Business category  |
-| email         | TEXT    | Unique             |
-| password_hash | TEXT    | Werkzeug hashed    |
-| reset_token   | TEXT    | For password reset |
-| created_at    | TEXT    | ISO datetime       |
+To enable email recovery, configure `STOCKNEST_PUBLIC_URL` (an HTTPS origin, e.g. `https://inventory.example.com`), `SMTP_HOST`, `SMTP_FROM`, `SMTP_PORT` (default 587), and `SMTP_USERNAME` / `SMTP_PASSWORD` as required by your provider. SMTP uses STARTTLS with certificate verification. Reset links expire after 30 minutes, are single-use, and reset actions revoke old sessions. Verify end-to-end email delivery before enabling recovery for real users.
 
-**products**
-| Column      | Type    | Notes            |
-|-------------|---------|------------------|
-| id          | INTEGER | Primary key      |
-| user_id     | INTEGER | Foreign key → users |
-| name        | TEXT    | Required         |
-| description | TEXT    | Optional         |
-| image       | TEXT    | Filename in uploads/ |
-| price       | REAL    | ≥ 0              |
-| quantity    | INTEGER | ≥ 0              |
-| created_at  | TEXT    | ISO datetime     |
-
----
-
-## 🧪 Running Tests
+If email recovery is disabled, a trusted server operator can recover an account from the server console:
 
 ```bash
-python3 -c "
-import app, os, sqlite3
-os.remove('stocknest.db') if os.path.exists('stocknest.db') else None
-app.init_db()
-c = app.app.test_client()
-assert c.get('/').status_code == 200
-assert c.get('/about').status_code == 200
-assert c.get('/dashboard').status_code == 302  # redirect to login
-print('All tests passed!')
-"
+flask --app app reset-user-password user@example.com
 ```
 
----
+The command prompts for a new password. Verify the account owner's identity before running it.
 
-## 📸 Pages at a Glance
+## Deployment
 
-| Route               | Page                  |
-|--------------------|-----------------------|
-| `/`                | Landing Page          |
-| `/about`           | About Us              |
-| `/services`        | Services              |
-| `/signup`          | Register              |
-| `/login`           | Login                 |
-| `/forgot-password` | Forgot Password       |
-| `/reset-password`  | Reset Password        |
-| `/dashboard`       | Inventory Dashboard   |
-| `/product/add`     | Add Product           |
-| `/product/<id>/edit` | Edit Product        |
-| `/profile`         | Business Profile      |
+The development server binds to localhost and runs without debug mode. For a network-facing Linux deployment, use a WSGI server behind an HTTPS reverse proxy:
 
----
+```bash
+# Set a persistent random SECRET_KEY and STOCKNEST_HTTPS=1 first.
+gunicorn --workers 2 --bind 127.0.0.1:8000 app:app
+```
 
-## 🛡️ Security Notes
+Configure the proxy to terminate HTTPS, limit request rates (particularly login, signup and password reset), avoid logging reset link query strings, restrict public signup if appropriate, and never serve the database or upload directories directly. Keep a single shared SQLite database and private upload directory on persistent storage; back them up regularly. StockNest has not been independently security-audited and is not yet hardened for high-volume multi-node deployment.
 
-- Passwords are hashed with `Werkzeug`'s `generate_password_hash` (PBKDF2-SHA256)
-- Sessions signed with `SECRET_KEY` via Flask's secure cookie system
-- File uploads validated by extension whitelist
-- All product routes verify `user_id` ownership before any read/write
-- Password reset tokens are single-use (cleared after use)
+### Upgrading an existing installation
 
----
+Back up the old database and uploads before starting the new version. Read [the upgrade guide](docs/UPGRADING.md) for schema changes, the required secret and the upload migration. Existing password hashes are retained; old sessions and reset links must be discarded.
 
-*Built with ♥ using Flask · SQLite · Vanilla CSS*
+## Project structure
+
+```text
+app.py                  Application, routes and database initialization
+templates/              Jinja templates
+static/                 CSS and JavaScript
+tests/                  Isolated integration and regression tests
+docs/                   Maintenance and upgrade guidance
+.github/                Workflows, issue and pull request templates
+requirements.txt        Pinned direct runtime dependencies
+```
+
+## Tests
+
+```bash
+python -m unittest discover -s tests -v
+python -m pip check
+```
+
+Tests create temporary databases and upload directories. They exercise account registration/login, CSRF, ownership boundaries, price/quantity validation, product operations, private images, CSV export, password recovery, and legacy schema migration. SMTP delivery is mocked in tests; no real email is sent.
+
+## Roadmap
+
+- Record stock movement and sales history instead of deleting sold products.
+- CSV import with preview, validation and duplicate handling.
+- Configurable currency and low-stock thresholds.
+- Barcode lookup and accessibility improvements.
+- Evaluate stronger login throttling and operational controls for broader deployments.
+
+These are planned improvements, not currently supported features. Feedback and well-scoped pull requests are welcome.
+
+## Contributing and security
+
+- [Contributing guide](CONTRIBUTING.md)
+- [Security policy](SECURITY.md) — please report vulnerabilities privately.
+- [Dependency audit notes](docs/DEPENDENCIES.md) — known advisory and upgrade plan.
+- [Changelog](CHANGELOG.md)
+
+## License
+
+MIT — see [LICENSE](LICENSE). Third-party packages and services retain their own licenses. The UI requests Google Fonts when available and uses system-font fallbacks offline.
+
+Maintained by [Ayush Kamdar](https://github.com/ayush191005).

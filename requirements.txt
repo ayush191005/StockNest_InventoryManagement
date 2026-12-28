@@ -1,5 +1,4 @@
-# StockNest dependencies
-# All other modules (sqlite3, uuid, os, functools) are Python stdlib
-
-Flask>=2.3
-Werkzeug>=2.3
+Flask==3.1.3
+Werkzeug==3.1.9
+Pillow==13.0.0
+gunicorn==23.0.0; platform_system != "Windows"

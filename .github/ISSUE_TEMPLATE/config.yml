@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security reports
+    url: https://github.com/ayush191005/StockNest_InventoryManagement/blob/main/SECURITY.md
+    about: Follow the private disclosure procedure instead of opening a public issue.
